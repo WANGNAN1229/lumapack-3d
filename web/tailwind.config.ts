@@ -9,14 +9,23 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        obsidian: "#090A0D",
-        surface: "#12141A",
-        champagne: "#DFC088",
-        ivory: "#F6F3EC",
+        paper: "#F5F2EC",
+        stone: "#EAE5DC",
+        ink: "#161513",
+        muted: "#6B665E",
+        line: "#DDD7CC",
+        accent: "#8A6238",
       },
       fontFamily: {
-        sans: ["Inter", "system-ui", "-apple-system", "sans-serif"],
-        serif: ["Georgia", "Cambria", "serif"],
+        sans: [
+          "Pretendard",
+          "Inter",
+          "-apple-system",
+          "BlinkMacSystemFont",
+          "Segoe UI",
+          "sans-serif",
+        ],
+        serif: ["Georgia", "Iowan Old Style", "Times New Roman", "serif"],
       },
     },
   },

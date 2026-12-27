@@ -5,73 +5,76 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { RotateCw, Sun, Moon, Sparkles, Maximize2 } from "lucide-react";
 
 export interface ModelOption {
   id: string;
+  index: string;
   label: string;
-  subtitle: string;
+  spec: string;
   glbUrl: string;
-  defaultMood: MoodId;
+  defaultBackdrop: BackdropId;
 }
 
-export type MoodId = "warm" | "dark" | "white";
+export type BackdropId = "gallery" | "charcoal" | "white";
 
 const MODELS: ModelOption[] = [
   {
     id: "serum",
-    label: "Aura Serum",
-    subtitle: "30mL Frosted Glass Dropper",
+    index: "01",
+    label: "Aura Botanicals",
+    spec: "30mL Frosted Glass",
     glbUrl: "/assets/models/aura_serum.glb",
-    defaultMood: "warm",
+    defaultBackdrop: "gallery",
   },
   {
     id: "supplement",
+    index: "02",
     label: "Kinetic Labs",
-    subtitle: "60-Cap Matte Nootropic Jar",
+    spec: "60-Cap Matte Jar",
     glbUrl: "/assets/models/kinetic_nootropic.glb",
-    defaultMood: "dark",
+    defaultBackdrop: "charcoal",
   },
   {
     id: "can",
+    index: "03",
     label: "Solis Tonic",
-    subtitle: "330mL Chilled Beverage Can",
+    spec: "330mL Sleek Can",
     glbUrl: "/assets/models/solis_yuzu_can.glb",
-    defaultMood: "warm",
+    defaultBackdrop: "gallery",
   },
 ];
 
-const MOOD_STYLES: Record<
-  MoodId,
-  { bg: string; hex: number; keyIntensity: number; rimColor: number; label: string }
+const BACKDROPS: Record<
+  BackdropId,
+  { bg: string; keyIntensity: number; rimColor: number; label: string; isDark: boolean }
 > = {
-  warm: {
-    bg: "radial-gradient(circle at 50% 35%, #2a241d 0%, #111013 75%)",
-    hex: 0x161414,
-    keyIntensity: 2.3,
-    rimColor: 0xffd7a3,
-    label: "Warm Studio",
-  },
-  dark: {
-    bg: "radial-gradient(circle at 50% 35%, #19202c 0%, #090a0d 80%)",
-    hex: 0x090a0d,
-    keyIntensity: 2.0,
-    rimColor: 0xb8f27c,
-    label: "Dark Editorial",
+  gallery: {
+    bg: "#EAE5DC",
+    keyIntensity: 2.4,
+    rimColor: 0xffe4c4,
+    label: "Stone",
+    isDark: false,
   },
   white: {
-    bg: "radial-gradient(circle at 50% 40%, #ffffff 0%, #eceef2 85%)",
-    hex: 0xf4f5f7,
+    bg: "#FBFBFB",
     keyIntensity: 2.6,
     rimColor: 0xffffff,
-    label: "Amazon White",
+    label: "White",
+    isDark: false,
+  },
+  charcoal: {
+    bg: "#1B1C1E",
+    keyIntensity: 2.1,
+    rimColor: 0xd9e8c5,
+    label: "Dark",
+    isDark: true,
   },
 };
 
 export default function Interactive3DStage() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [selectedId, setSelectedId] = useState<string>("serum");
-  const [mood, setMood] = useState<MoodId>("warm");
+  const [backdrop, setBackdrop] = useState<BackdropId>("gallery");
   const [autoRotate, setAutoRotate] = useState<boolean>(true);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -79,26 +82,25 @@ export default function Interactive3DStage() {
   const controlsRef = useRef<OrbitControls | null>(null);
   const keyLightRef = useRef<THREE.DirectionalLight | null>(null);
   const rimLightRef = useRef<THREE.DirectionalLight | null>(null);
-  const sceneRef = useRef<THREE.Scene | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const modelGroupRef = useRef<THREE.Group | null>(null);
 
   const currentModel = MODELS.find((m) => m.id === selectedId) || MODELS[0];
+  const currentBg = BACKDROPS[backdrop];
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
     const scene = new THREE.Scene();
-    sceneRef.current = scene;
 
     const camera = new THREE.PerspectiveCamera(
-      34,
+      32,
       container.clientWidth / container.clientHeight,
       0.01,
       20
     );
-    camera.position.set(0.08, 0.14, 0.34);
+    camera.position.set(-0.07, 0.05, 0.31);
     cameraRef.current = camera;
 
     const renderer = new THREE.WebGLRenderer({
@@ -109,7 +111,7 @@ export default function Interactive3DStage() {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.1;
+    renderer.toneMappingExposure = 1.05;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
@@ -118,17 +120,17 @@ export default function Interactive3DStage() {
     const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environment = envTex;
 
-    const keyLight = new THREE.DirectionalLight(0xfff8ee, 2.3);
+    const keyLight = new THREE.DirectionalLight(0xfff9f0, 2.4);
     keyLight.position.set(-1.5, 2.2, 2.0);
     scene.add(keyLight);
     keyLightRef.current = keyLight;
 
-    const rimLight = new THREE.DirectionalLight(0xffd7a3, 1.4);
+    const rimLight = new THREE.DirectionalLight(0xffe4c4, 1.3);
     rimLight.position.set(1.8, 1.6, -1.8);
     scene.add(rimLight);
     rimLightRef.current = rimLight;
 
-    const fillLight = new THREE.AmbientLight(0xffffff, 0.35);
+    const fillLight = new THREE.AmbientLight(0xffffff, 0.45);
     scene.add(fillLight);
 
     const modelGroup = new THREE.Group();
@@ -139,10 +141,10 @@ export default function Interactive3DStage() {
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
     controls.enablePan = false;
-    controls.minDistance = 0.14;
-    controls.maxDistance = 0.65;
+    controls.minDistance = 0.16;
+    controls.maxDistance = 0.62;
     controls.autoRotate = true;
-    controls.autoRotateSpeed = 1.8;
+    controls.autoRotateSpeed = 1.2;
     controlsRef.current = controls;
 
     let rafId = 0;
@@ -172,7 +174,6 @@ export default function Interactive3DStage() {
     };
   }, []);
 
-  // Load selected GLB model
   useEffect(() => {
     const group = modelGroupRef.current;
     const camera = cameraRef.current;
@@ -183,8 +184,7 @@ export default function Interactive3DStage() {
     setError(null);
 
     while (group.children.length > 0) {
-      const child = group.children[0];
-      group.remove(child);
+      group.remove(group.children[0]);
     }
 
     const loader = new GLTFLoader();
@@ -196,7 +196,6 @@ export default function Interactive3DStage() {
         if (cancelled) return;
         const root = gltf.scene;
 
-        // Normalize center & scale cleanly to fit stage
         const box = new THREE.Box3().setFromObject(root);
         const size = new THREE.Vector3();
         const center = new THREE.Vector3();
@@ -204,24 +203,20 @@ export default function Interactive3DStage() {
         box.getCenter(center);
 
         const maxDim = Math.max(size.x, size.y, size.z) || 0.12;
-        const targetHeight = 0.14;
-        const scale = targetHeight / maxDim;
+        const scale = 0.135 / maxDim;
         root.scale.setScalar(scale);
         root.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
 
-        // Rotate front (-Y in Blender -> +Z in glTF) so label faces viewer cleanly
         group.add(root);
-
-        camera.position.set(-0.08, 0.055, 0.30);
+        camera.position.set(-0.07, 0.05, 0.31);
         controls.target.set(0, 0, 0);
         controls.update();
         setLoading(false);
       },
       undefined,
-      (err) => {
+      () => {
         if (cancelled) return;
-        console.error("GLB load error:", err);
-        setError("3D preview loading failed — refresh or try another model.");
+        setError("Could not load 3D object.");
         setLoading(false);
       }
     );
@@ -231,140 +226,115 @@ export default function Interactive3DStage() {
     };
   }, [currentModel.glbUrl]);
 
-  // Update mood lighting
   useEffect(() => {
-    const cfg = MOOD_STYLES[mood];
+    const cfg = BACKDROPS[backdrop];
     if (keyLightRef.current) keyLightRef.current.intensity = cfg.keyIntensity;
     if (rimLightRef.current) rimLightRef.current.color.setHex(cfg.rimColor);
-  }, [mood]);
+  }, [backdrop]);
 
-  // Update autoRotate
   useEffect(() => {
     if (controlsRef.current) {
       controlsRef.current.autoRotate = autoRotate;
     }
   }, [autoRotate]);
 
-  const resetView = () => {
-    if (cameraRef.current && controlsRef.current) {
-      cameraRef.current.position.set(-0.08, 0.055, 0.30);
-      controlsRef.current.target.set(0, 0, 0);
-      controlsRef.current.update();
-    }
-  };
-
   return (
-    <div className="relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-surface shadow-2xl">
-      {/* Top Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-4 py-3 text-xs">
-        <div className="flex items-center gap-2">
-          <span className="inline-block h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span className="font-medium tracking-wide text-ivory">
-            Interactive Shopify .GLB Preview
-          </span>
-          <span className="hidden text-white/40 sm:inline">
-            · Drag to orbit · Scroll to zoom
-          </span>
+    <div className="border border-line bg-stone">
+      {/* Minimal architectural stage */}
+      <div
+        className="relative h-[430px] w-full cursor-grab transition-colors duration-300 active:cursor-grabbing sm:h-[520px]"
+        style={{ backgroundColor: currentBg.bg }}
+      >
+        <div ref={containerRef} className="h-full w-full" />
+
+        {/* Subtle top-left object label */}
+        <div
+          className={`pointer-events-none absolute left-5 top-4 text-[11px] uppercase tracking-[0.14em] ${
+            currentBg.isDark ? "text-white/60" : "text-muted"
+          }`}
+        >
+          Live 3D Object · Drag to rotate
         </div>
 
-        <div className="flex items-center gap-1.5">
-          {(["warm", "dark", "white"] as MoodId[]).map((m) => (
+        {/* Minimal text-link lighting controls */}
+        <div className="absolute right-5 top-4 flex items-center gap-3 text-[11px] uppercase tracking-[0.12em]">
+          {(["gallery", "white", "charcoal"] as BackdropId[]).map((id) => (
             <button
-              key={m}
+              key={id}
               type="button"
-              onClick={() => setMood(m)}
-              className={`flex items-center gap-1 rounded-full px-2.5 py-1 transition ${
-                mood === m
-                  ? "bg-champagne text-obsidian font-semibold"
-                  : "bg-white/5 text-white/70 hover:bg-white/10"
+              onClick={() => setBackdrop(id)}
+              className={`border-b pb-0.5 transition ${
+                backdrop === id
+                  ? currentBg.isDark
+                    ? "border-white text-white"
+                    : "border-ink text-ink"
+                  : currentBg.isDark
+                  ? "border-transparent text-white/45 hover:text-white/80"
+                  : "border-transparent text-muted hover:text-ink"
               }`}
-              title={MOOD_STYLES[m].label}
             >
-              {m === "warm" && <Sparkles className="h-3 w-3" />}
-              {m === "dark" && <Moon className="h-3 w-3" />}
-              {m === "white" && <Sun className="h-3 w-3" />}
-              <span className="hidden sm:inline">{MOOD_STYLES[m].label}</span>
+              {BACKDROPS[id].label}
             </button>
           ))}
           <button
             type="button"
             onClick={() => setAutoRotate((v) => !v)}
-            className={`rounded-full p-1.5 transition ${
-              autoRotate
-                ? "bg-white/15 text-champagne"
-                : "bg-white/5 text-white/50 hover:text-white"
+            className={`ml-1 border-b border-transparent pb-0.5 transition ${
+              currentBg.isDark
+                ? "text-white/45 hover:text-white/80"
+                : "text-muted hover:text-ink"
             }`}
-            title="Toggle Auto-Spin"
           >
-            <RotateCw className="h-3.5 w-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={resetView}
-            className="rounded-full bg-white/5 p-1.5 text-white/60 transition hover:bg-white/10 hover:text-white"
-            title="Reset Camera"
-          >
-            <Maximize2 className="h-3.5 w-3.5" />
+            {autoRotate ? "Pause" : "Spin"}
           </button>
         </div>
-      </div>
-
-      {/* WebGL Canvas */}
-      <div
-        className="relative h-[420px] w-full cursor-grab active:cursor-grabbing sm:h-[480px]"
-        style={{ background: MOOD_STYLES[mood].bg }}
-      >
-        <div ref={containerRef} className="h-full w-full" />
 
         {loading && (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/25 backdrop-blur-xs">
-            <div className="rounded-full border border-white/15 bg-obsidian/80 px-4 py-2 text-xs text-champagne">
-              Loading 3D product asset…
-            </div>
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+            <span
+              className={`text-xs uppercase tracking-[0.16em] ${
+                currentBg.isDark ? "text-white/60" : "text-muted"
+              }`}
+            >
+              Loading model…
+            </span>
           </div>
         )}
 
         {error && (
-          <div className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-rose-300">
+          <div className="absolute inset-0 flex items-center justify-center p-6 text-xs text-red-700">
             {error}
           </div>
         )}
-
-        <div
-          className={`pointer-events-none absolute bottom-3 left-4 rounded-lg px-3 py-1.5 text-xs backdrop-blur-md ${
-            mood === "white"
-              ? "bg-black/5 text-neutral-800 border border-black/10"
-              : "bg-black/45 text-white/80 border border-white/10"
-          }`}
-        >
-          <span className="font-semibold">{currentModel.label}</span>
-          <span className="mx-1.5 opacity-40">|</span>
-          <span className="opacity-80">{currentModel.subtitle}</span>
-        </div>
       </div>
 
-      {/* Product Selector Pills */}
-      <div className="grid grid-cols-3 gap-2 border-t border-white/10 bg-obsidian/60 p-3">
-        {MODELS.map((m) => (
-          <button
-            key={m.id}
-            type="button"
-            onClick={() => {
-              setSelectedId(m.id);
-              setMood(m.defaultMood);
-            }}
-            className={`rounded-xl border px-3 py-2.5 text-left transition ${
-              selectedId === m.id
-                ? "border-champagne/70 bg-champagne/10 text-ivory"
-                : "border-white/5 bg-white/[0.03] text-white/65 hover:border-white/15 hover:text-ivory"
-            }`}
-          >
-            <div className="text-xs font-semibold sm:text-sm">{m.label}</div>
-            <div className="mt-0.5 truncate text-[11px] opacity-65">
-              {m.subtitle}
-            </div>
-          </button>
-        ))}
+      {/* Clean 3-column index strip */}
+      <div className="grid grid-cols-3 divide-x divide-line border-t border-line bg-paper">
+        {MODELS.map((m) => {
+          const active = selectedId === m.id;
+          return (
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => {
+                setSelectedId(m.id);
+                setBackdrop(m.defaultBackdrop);
+              }}
+              className={`px-4 py-3.5 text-left transition ${
+                active ? "bg-stone/70" : "hover:bg-stone/35"
+              }`}
+            >
+              <div className="flex items-center justify-between text-[11px] text-muted">
+                <span>{m.index}</span>
+                {active && <span className="h-1.5 w-1.5 rounded-full bg-ink" />}
+              </div>
+              <div className="mt-1 text-xs font-medium text-ink sm:text-sm">
+                {m.label}
+              </div>
+              <div className="truncate text-[11px] text-muted">{m.spec}</div>
+            </button>
+          );
+        })}
       </div>
     </div>
   );
