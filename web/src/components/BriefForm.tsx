@@ -181,6 +181,7 @@ export default function BriefForm() {
           >
             <option>Free Test Shot ($0)</option>
             <option>Founder Beta Pack ($0 Free)</option>
+            <option>Full 3D Product Detail Page (Amazon A+ / Shopify / 상세페이지)</option>
             <option>Multi-SKU Catalog (Custom)</option>
           </select>
         </div>
@@ -220,7 +221,7 @@ export default function BriefForm() {
           rows={3}
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
-          placeholder="e.g. 30mL frosted glass, gold collar, warm sandstone plinth + 1 Amazon white main image..."
+          placeholder="e.g. 30mL frosted glass, gold collar, Amazon A+ or Coupang/SmartStore 860px 상세페이지 in EN/KR..."
           className="w-full rounded-xl border border-white/10 bg-obsidian px-3.5 py-2.5 text-sm text-ivory placeholder:text-white/30 focus:border-champagne focus:outline-none"
         />
       </div>

@@ -3,6 +3,7 @@ import {
   Check,
   Clock,
   Cpu,
+  LayoutTemplate,
   Layers,
   ShieldCheck,
   Sparkles,
@@ -33,29 +34,29 @@ const PRICING = [
     price: "$0",
     originalPrice: "$349",
     cadence: "first 5 brands · in exchange for feedback",
-    description: "Full launch asset kit completely free while we build our founding case studies.",
+    description: "Full launch visual kit + 3D detail-page hero module free for our founding brands.",
     featured: true,
     features: [
       "3× 4K Editorial, White-BG & Macro Renders",
-      "10-Second 360° HD Turntable Video (MP4)",
+      "1× 3D Detail Page Hero Banner (Amazon A+ / 상세페이지)",
+      "10-Second 360° HD Turntable Video & GIF",
       "Interactive Shopify .GLB 3D Product Embed",
-      "Custom Lighting & Material Matching",
       "Priority 48-Hour Delivery",
     ],
   },
   {
-    name: "Multi-SKU Catalog",
+    name: "Full 3D Detail Page",
     price: "Custom",
     originalPrice: "",
-    cadence: "for 5+ SKUs or custom CAD",
-    description: "Need an entire product line or bespoke container geometry modeled from scratch?",
+    cadence: "Amazon A+ · Shopify · 쿠팡/스마트스토어 상세페이지",
+    description: "Complete conversion-focused 3D product detail page designed & sliced ready to upload.",
     featured: false,
     features: [
-      "Full Flavor / Colorway Catalog Rendering",
-      "Custom CAD Bottle, Jar or Rigid Box Modeling",
-      "360° Product Reels for Meta & TikTok Ads",
-      "Packed Blender Studio Source Files",
-      "Dedicated Turnaround SLA",
+      "Full Vertical 3D Detail Page (860px KR / Amazon A+ / Shopify)",
+      "Custom 3D Renders, Texture Macros & 360° GIFs Included",
+      "English & Korean (한국어) Copy & Typography Support",
+      "Multi-SKU / Flavor Catalog Expansion Ready",
+      "Upload-Ready Sliced PNGs + Source Files",
     ],
   },
 ];
@@ -78,6 +79,9 @@ export default function HomePage() {
           <nav className="hidden items-center gap-8 text-sm text-white/70 md:flex">
             <a href="#portfolio" className="transition hover:text-ivory">
               4K Portfolio
+            </a>
+            <a href="#detail-pages" className="transition hover:text-ivory">
+              Detail Pages · 상세페이지
             </a>
             <a href="#workflow" className="transition hover:text-ivory">
               How It Works
@@ -115,8 +119,11 @@ export default function HomePage() {
               <p className="mt-5 text-base leading-relaxed text-white/70">
                 Send us your flat 2D label artwork. We deliver 4K ray-traced
                 editorial hero shots, pure-white Amazon packshots, 360°
-                turntable videos, and interactive Shopify 3D embeds in 48 hours
-                — completely free for our founding beta brands.
+                turntable videos, and full{" "}
+                <span className="text-ivory font-medium">
+                  3D Product Detail Pages (Amazon A+ · Shopify · 쿠팡/스마트스토어 상세페이지)
+                </span>{" "}
+                in 48 hours — free for our founding beta brands.
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-3.5">
@@ -189,8 +196,8 @@ export default function HomePage() {
               },
               {
                 icon: Video,
-                title: "Ready for Every Channel",
-                desc: "Amazon white-BG, Meta/TikTok 360° reels, and interactive Shopify .GLB viewers in one pipeline.",
+                title: "3D Detail Pages & Reels",
+                desc: "Upload-ready Amazon A+, Shopify PDP, and 860px Korean Coupang/SmartStore 상세페이지 with 360° GIFs.",
               },
             ].map((feat) => (
               <div
@@ -228,6 +235,120 @@ export default function HomePage() {
           </div>
 
           <PortfolioGallery />
+        </section>
+
+        {/* 3D Product Detail Pages (Amazon A+ / Shopify / Korean 상세페이지) */}
+        <section
+          id="detail-pages"
+          className="border-t border-white/10 bg-gradient-to-b from-surface/70 to-obsidian py-20"
+        >
+          <div className="mx-auto max-w-7xl px-6">
+            <div className="grid items-center gap-10 lg:grid-cols-12">
+              <div className="lg:col-span-6">
+                <div className="inline-flex items-center gap-2 rounded-full border border-champagne/30 bg-champagne/10 px-3.5 py-1 text-xs font-medium text-champagne">
+                  <LayoutTemplate className="h-3.5 w-3.5" />
+                  Amazon A+ · Shopify PDP · 쿠팡 / 스마트스토어 / 와디즈 상세페이지
+                </div>
+                <h2 className="mt-4 font-serif text-3xl font-semibold leading-tight text-ivory sm:text-4xl">
+                  Yes — We Also Design Full{" "}
+                  <span className="text-champagne">3D Product Detail Pages</span>
+                </h2>
+                <p className="mt-4 text-sm leading-relaxed text-white/70 sm:text-base">
+                  Need more than standalone images? We turn your 3D renders,
+                  macro material shots, and 360° motion GIFs into complete,
+                  conversion-engineered product detail pages — available in both{" "}
+                  <strong className="text-ivory">English</strong> and{" "}
+                  <strong className="text-ivory">Korean (한국어 상세페이지)</strong>.
+                </p>
+
+                <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                  {[
+                    "860px Sliced PNG/JPG for Coupang, SmartStore & Wadiz",
+                    "970px / 1464px Modules for Amazon A+ & Premium A+",
+                    "3D Ingredient / Layer Cutaway & Texture Callouts",
+                    "Looping 360° Motion GIFs Embedded Directly in Page",
+                  ].map((pt) => (
+                    <div
+                      key={pt}
+                      className="flex items-start gap-2 rounded-xl border border-white/10 bg-surface/80 p-3.5 text-xs text-white/80"
+                    >
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-champagne" />
+                      <span>{pt}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-7">
+                  <a
+                    href="#brief"
+                    className="inline-flex items-center gap-2 rounded-xl bg-champagne px-5 py-3 text-sm font-semibold text-obsidian transition hover:bg-champagne/90"
+                  >
+                    Request a Free Detail-Page Hero Mockup{" "}
+                    <ArrowRight className="h-4 w-4" />
+                  </a>
+                </div>
+              </div>
+
+              <div className="lg:col-span-6">
+                <div className="rounded-2xl border border-white/10 bg-surface p-6 shadow-2xl">
+                  <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3 text-xs">
+                    <span className="font-semibold text-ivory">
+                      5-Section 3D Detail Page Blueprint
+                    </span>
+                    <span className="rounded-full bg-champagne/15 px-2.5 py-0.5 text-[11px] font-medium text-champagne">
+                      EN &amp; 한국어 지원
+                    </span>
+                  </div>
+                  <div className="space-y-2.5">
+                    {[
+                      {
+                        num: "01",
+                        title: "3D Hero Hook Banner (메인 히어로)",
+                        desc: "Ray-traced studio packshot + bold headline & key benefit badge",
+                      },
+                      {
+                        num: "02",
+                        title: "3D Texture & Macro Proof (제형·소재 디테일)",
+                        desc: "Close-up frosted glass, metallic collar, or condensation droplets",
+                      },
+                      {
+                        num: "03",
+                        title: "360° Motion GIF Showcase (회전 움짤 섹션)",
+                        desc: "Smooth rotating product GIF that stops mobile scroll instantly",
+                      },
+                      {
+                        num: "04",
+                        title: "Key Actives & Spec Comparison (성분·스펙 비교)",
+                        desc: "Clean visual hierarchy for ingredients, dosage, and clinical claims",
+                      },
+                      {
+                        num: "05",
+                        title: "Usage Guide & Package Specs (사용법·제품 정보)",
+                        desc: "Upload-ready sliced files formatted for Coupang, SmartStore, Amazon & Shopify",
+                      },
+                    ].map((row) => (
+                      <div
+                        key={row.num}
+                        className="flex items-start gap-3.5 rounded-xl border border-white/5 bg-obsidian/70 p-3.5"
+                      >
+                        <span className="font-serif text-sm font-bold text-champagne">
+                          {row.num}
+                        </span>
+                        <div>
+                          <div className="text-xs font-semibold text-ivory">
+                            {row.title}
+                          </div>
+                          <div className="mt-0.5 text-[11px] text-white/55">
+                            {row.desc}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </section>
 
         {/* How It Works */}

@@ -10,6 +10,9 @@ outputs/
 *.blend
 *.blend1
 
+# Private outreach lead lists (never commit to public repo)
+outreach/LEADS_*
+
 # OS / Env
 .DS_Store
 Thumbs.db
