@@ -1,0 +1,17 @@
+# Dependencies & build output
+web/node_modules/
+web/.next/
+web/out/
+web/data/
+.vercel/
+
+# Large local raw renders & packed blend files (web/public/assets is tracked for deployment)
+outputs/
+*.blend
+*.blend1
+
+# OS / Env
+.DS_Store
+Thumbs.db
+.env
+.env*.local
