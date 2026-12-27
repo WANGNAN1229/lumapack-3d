@@ -5,79 +5,60 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-
-export interface ModelOption {
-  id: string;
-  index: string;
-  label: string;
-  spec: string;
-  glbUrl: string;
-  defaultBackdrop: BackdropId;
-}
+import { COPY, Lang } from "@/lib/i18n";
 
 export type BackdropId = "gallery" | "charcoal" | "white";
 
-const MODELS: ModelOption[] = [
-  {
-    id: "serum",
-    index: "01",
-    label: "Aura Botanicals",
-    spec: "30mL Frosted Glass",
+const MODEL_META: Record<
+  string,
+  { glbUrl: string; defaultBackdrop: BackdropId }
+> = {
+  serum: {
     glbUrl: "/assets/models/aura_serum.glb",
     defaultBackdrop: "gallery",
   },
-  {
-    id: "supplement",
-    index: "02",
-    label: "Kinetic Labs",
-    spec: "60-Cap Matte Jar",
+  supplement: {
     glbUrl: "/assets/models/kinetic_nootropic.glb",
     defaultBackdrop: "charcoal",
   },
-  {
-    id: "can",
-    index: "03",
-    label: "Solis Tonic",
-    spec: "330mL Sleek Can",
+  can: {
     glbUrl: "/assets/models/solis_yuzu_can.glb",
     defaultBackdrop: "gallery",
   },
-];
+};
 
 const BACKDROPS: Record<
   BackdropId,
-  { bg: string; keyIntensity: number; rimColor: number; label: string; isDark: boolean }
+  { bg: string; keyIntensity: number; rimColor: number; isDark: boolean }
 > = {
   gallery: {
     bg: "#EAE5DC",
     keyIntensity: 2.4,
     rimColor: 0xffe4c4,
-    label: "Stone",
     isDark: false,
   },
   white: {
     bg: "#FBFBFB",
     keyIntensity: 2.6,
     rimColor: 0xffffff,
-    label: "White",
     isDark: false,
   },
   charcoal: {
     bg: "#1B1C1E",
     keyIntensity: 2.1,
     rimColor: 0xd9e8c5,
-    label: "Dark",
     isDark: true,
   },
 };
 
-export default function Interactive3DStage() {
+export default function Interactive3DStage({ lang }: { lang: Lang }) {
+  const t = COPY[lang].stage;
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [selectedId, setSelectedId] = useState<string>("serum");
   const [backdrop, setBackdrop] = useState<BackdropId>("gallery");
   const [autoRotate, setAutoRotate] = useState<boolean>(true);
   const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<boolean>(false);
 
   const controlsRef = useRef<OrbitControls | null>(null);
   const keyLightRef = useRef<THREE.DirectionalLight | null>(null);
@@ -85,7 +66,7 @@ export default function Interactive3DStage() {
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const modelGroupRef = useRef<THREE.Group | null>(null);
 
-  const currentModel = MODELS.find((m) => m.id === selectedId) || MODELS[0];
+  const currentMeta = MODEL_META[selectedId] || MODEL_META.serum;
   const currentBg = BACKDROPS[backdrop];
 
   useEffect(() => {
@@ -181,7 +162,7 @@ export default function Interactive3DStage() {
     if (!group || !camera || !controls) return;
 
     setLoading(true);
-    setError(null);
+    setError(false);
 
     while (group.children.length > 0) {
       group.remove(group.children[0]);
@@ -191,7 +172,7 @@ export default function Interactive3DStage() {
     let cancelled = false;
 
     loader.load(
-      currentModel.glbUrl,
+      currentMeta.glbUrl,
       (gltf) => {
         if (cancelled) return;
         const root = gltf.scene;
@@ -216,7 +197,7 @@ export default function Interactive3DStage() {
       undefined,
       () => {
         if (cancelled) return;
-        setError("Could not load 3D object.");
+        setError(true);
         setLoading(false);
       }
     );
@@ -224,7 +205,7 @@ export default function Interactive3DStage() {
     return () => {
       cancelled = true;
     };
-  }, [currentModel.glbUrl]);
+  }, [currentMeta.glbUrl]);
 
   useEffect(() => {
     const cfg = BACKDROPS[backdrop];
@@ -240,24 +221,25 @@ export default function Interactive3DStage() {
 
   return (
     <div className="border border-line bg-stone">
-      {/* Minimal architectural stage */}
       <div
         className="relative h-[430px] w-full cursor-grab transition-colors duration-300 active:cursor-grabbing sm:h-[520px]"
         style={{ backgroundColor: currentBg.bg }}
       >
         <div ref={containerRef} className="h-full w-full" />
 
-        {/* Subtle top-left object label */}
         <div
-          className={`pointer-events-none absolute left-5 top-4 text-[11px] uppercase tracking-[0.14em] ${
-            currentBg.isDark ? "text-white/60" : "text-muted"
-          }`}
+          className={`pointer-events-none absolute left-5 top-4 text-[11px] tracking-[0.1em] ${
+            lang === "en" ? "uppercase" : ""
+          } ${currentBg.isDark ? "text-white/60" : "text-muted"}`}
         >
-          Live 3D Object · Drag to rotate
+          {t.hint}
         </div>
 
-        {/* Minimal text-link lighting controls */}
-        <div className="absolute right-5 top-4 flex items-center gap-3 text-[11px] uppercase tracking-[0.12em]">
+        <div
+          className={`absolute right-5 top-4 flex items-center gap-3 text-[11px] tracking-[0.08em] ${
+            lang === "en" ? "uppercase" : ""
+          }`}
+        >
           {(["gallery", "white", "charcoal"] as BackdropId[]).map((id) => (
             <button
               key={id}
@@ -273,7 +255,7 @@ export default function Interactive3DStage() {
                   : "border-transparent text-muted hover:text-ink"
               }`}
             >
-              {BACKDROPS[id].label}
+              {t.backdrops[id]}
             </button>
           ))}
           <button
@@ -285,32 +267,31 @@ export default function Interactive3DStage() {
                 : "text-muted hover:text-ink"
             }`}
           >
-            {autoRotate ? "Pause" : "Spin"}
+            {autoRotate ? t.pause : t.spin}
           </button>
         </div>
 
         {loading && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
             <span
-              className={`text-xs uppercase tracking-[0.16em] ${
+              className={`text-xs tracking-[0.12em] ${
                 currentBg.isDark ? "text-white/60" : "text-muted"
               }`}
             >
-              Loading model…
+              {t.loading}
             </span>
           </div>
         )}
 
         {error && (
           <div className="absolute inset-0 flex items-center justify-center p-6 text-xs text-red-700">
-            {error}
+            {t.error}
           </div>
         )}
       </div>
 
-      {/* Clean 3-column index strip */}
       <div className="grid grid-cols-3 divide-x divide-line border-t border-line bg-paper">
-        {MODELS.map((m) => {
+        {t.models.map((m) => {
           const active = selectedId === m.id;
           return (
             <button
@@ -318,7 +299,7 @@ export default function Interactive3DStage() {
               type="button"
               onClick={() => {
                 setSelectedId(m.id);
-                setBackdrop(m.defaultBackdrop);
+                setBackdrop(MODEL_META[m.id].defaultBackdrop);
               }}
               className={`px-4 py-3.5 text-left transition ${
                 active ? "bg-stone/70" : "hover:bg-stone/35"

@@ -18,14 +18,20 @@ const config: Config = {
       },
       fontFamily: {
         sans: [
-          "Pretendard",
+          "var(--font-sans-kr)",
           "Inter",
           "-apple-system",
           "BlinkMacSystemFont",
-          "Segoe UI",
+          "Apple SD Gothic Neo",
+          "Malgun Gothic",
           "sans-serif",
         ],
-        serif: ["Georgia", "Iowan Old Style", "Times New Roman", "serif"],
+        serif: [
+          "Georgia",
+          "var(--font-serif-kr)",
+          "Iowan Old Style",
+          "serif",
+        ],
       },
     },
   },

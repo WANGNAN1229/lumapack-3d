@@ -1,56 +1,34 @@
 "use client";
 
 import { useState } from "react";
+import { COPY, Lang } from "@/lib/i18n";
 
-interface CaseStudy {
-  id: string;
-  index: string;
-  brand: string;
-  format: string;
-  note: string;
-  heroImg: string;
-  detailImg: string;
-  whiteImg: string;
-  videoUrl?: string;
-}
-
-const CASES: CaseStudy[] = [
-  {
-    id: "aura",
-    index: "01",
-    brand: "Aura Botanicals",
-    format: "30mL Frosted Glass Dropper",
-    note: "Refractive frosted glass, golden serum fill, fluted brass collar, cotton paper label.",
+const ASSETS: Record<
+  string,
+  { heroImg: string; detailImg: string; whiteImg: string; videoUrl?: string }
+> = {
+  aura: {
     heroImg: "/assets/renders/aura_serum_hero.png",
     detailImg: "/assets/renders/aura_serum_detail.png",
     whiteImg: "/assets/renders/aura_serum_amazon_white.png",
     videoUrl: "/assets/videos/aura_serum_360.mp4",
   },
-  {
-    id: "kinetic",
-    index: "02",
-    brand: "Kinetic Labs",
-    format: "60-Cap Matte HDPE Bottle",
-    note: "Micro-grain dark polymer, knurled titanium screw cap, matte clinical wrap.",
+  kinetic: {
     heroImg: "/assets/renders/kinetic_nootropic_hero.png",
     detailImg: "/assets/renders/kinetic_nootropic_detail.png",
     whiteImg: "/assets/renders/kinetic_nootropic_amazon_white.png",
   },
-  {
-    id: "solis",
-    index: "03",
-    brand: "Solis Sparkling",
-    format: "330mL Sleek Aluminum Can",
-    note: "Brushed double-seam lid, sculpted pull tab, chilled condensation droplets.",
+  solis: {
     heroImg: "/assets/renders/solis_yuzu_can_hero.png",
     detailImg: "/assets/renders/solis_yuzu_can_detail.png",
     whiteImg: "/assets/renders/solis_yuzu_can_amazon_white.png",
   },
-];
+};
 
 type ShotMode = "hero" | "white" | "detail" | "video";
 
-export default function PortfolioGallery() {
+export default function PortfolioGallery({ lang }: { lang: Lang }) {
+  const t = COPY[lang].work;
   const [shots, setShots] = useState<Record<string, ShotMode>>({
     aura: "hero",
     kinetic: "hero",
@@ -62,15 +40,15 @@ export default function PortfolioGallery() {
 
   return (
     <div className="grid gap-10 lg:grid-cols-3">
-      {CASES.map((item) => {
+      {t.cases.map((item) => {
+        const media = ASSETS[item.id];
         const active = shots[item.id] || "hero";
         return (
           <article key={item.id} className="flex flex-col">
-            {/* Clean un-cluttered image frame */}
             <div className="aspect-square w-full overflow-hidden border border-line bg-stone">
-              {active === "video" && item.videoUrl ? (
+              {active === "video" && media.videoUrl ? (
                 <video
-                  src={item.videoUrl}
+                  src={media.videoUrl}
                   autoPlay
                   loop
                   muted
@@ -81,10 +59,10 @@ export default function PortfolioGallery() {
                 <img
                   src={
                     active === "white"
-                      ? item.whiteImg
+                      ? media.whiteImg
                       : active === "detail"
-                      ? item.detailImg
-                      : item.heroImg
+                      ? media.detailImg
+                      : media.heroImg
                   }
                   alt={`${item.brand} — ${active}`}
                   className="h-full w-full object-cover"
@@ -92,16 +70,19 @@ export default function PortfolioGallery() {
               )}
             </div>
 
-            {/* Subtle editorial view switcher below image (never covers photo) */}
-            <div className="mt-3.5 flex items-center justify-between border-b border-line pb-3 text-[11px] uppercase tracking-[0.12em]">
+            <div
+              className={`mt-3.5 flex items-center justify-between border-b border-line pb-3 text-[11px] tracking-[0.08em] ${
+                lang === "en" ? "uppercase" : ""
+              }`}
+            >
               <span className="text-muted">{item.index}</span>
               <div className="flex items-center gap-3.5">
                 {(
                   [
-                    ["hero", "Editorial"],
-                    ["white", "White"],
-                    ["detail", "Macro"],
-                    ...(item.videoUrl ? [["video", "360°"]] : []),
+                    ["hero", t.tabs.hero],
+                    ["white", t.tabs.white],
+                    ["detail", t.tabs.detail],
+                    ...(media.videoUrl ? [["video", t.tabs.video]] : []),
                   ] as [ShotMode, string][]
                 ).map(([mode, label]) => (
                   <button
@@ -120,7 +101,6 @@ export default function PortfolioGallery() {
               </div>
             </div>
 
-            {/* Minimal gallery caption */}
             <div className="mt-3.5">
               <div className="flex items-baseline justify-between gap-2">
                 <h3 className="font-serif text-lg text-ink">{item.brand}</h3>
